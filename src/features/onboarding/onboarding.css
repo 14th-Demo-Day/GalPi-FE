@@ -104,8 +104,10 @@
   border-radius: 6px;
   background: var(--green);
   color: var(--surface);
-  font-size: 16px;
+  /* Figma: Editorial Note/UI/Action — 14px / 21px, weight 500 */
+  font-size: 14px;
   font-weight: 500;
+  line-height: 21px;
 }
 .login-submit:disabled {
   opacity: 0.6;
@@ -125,7 +127,12 @@
   padding-top: 40px;
 }
 .signup-screen .login-switch {
-  margin-top: 24px;
+  margin-top: 32px;
+  color: var(--green);
+  font-weight: 500;
+}
+.signup-screen .login-switch button {
+  font-weight: 500;
 }
 .signup-back {
   display: inline-flex;
@@ -141,17 +148,18 @@
   font-weight: 500;
 }
 .signup-heading {
-  margin-top: 12px;
+  margin-top: 24px;
 }
+/* Figma: Editorial Note/Editorial/Page — 24px / 36px, weight 500 */
 .signup-heading h1 {
   margin: 0;
   font-family: "Noto Serif KR Variable", serif;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 500;
-  line-height: 42px;
+  line-height: 36px;
 }
 .signup-heading p {
-  margin: 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 14px;
   line-height: 21px;
