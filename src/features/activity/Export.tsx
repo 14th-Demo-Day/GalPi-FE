@@ -1,23 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError } from "./api";
 import type { ActivityApi } from "./api";
 import type { BookPages, ExportInput } from "./types";
 import { pageNumber, pageTypes } from "./types";
 import { Choice, ErrorMessage, Icon } from "./ui";
 
-export interface ExportJob {
-  exportId: number;
-  status: "PENDING" | "PROCESSING" | "DONE" | "FAILED" | "CANCELED";
-  format?: "PDF" | "DOCX";
-  document?: { fileName: string; downloadUrl: string } | null;
-  attachments?: {
-    attachmentId: number;
-    fileName: string;
-    contentType: string;
-    downloadUrl: string;
-  }[];
-  failReason?: string | null;
-}
+import { pollExport } from "./exportPolling";
+import type { ExportJob } from "./exportPolling";
 export function ExportScreen({
   api,
   data,
@@ -41,40 +30,19 @@ export function ExportScreen({
     [pollRevision, setPollRevision] = useState(0),
     [downloadId, setDownloadId] = useState<string | null>(null);
   const exportId = job?.exportId;
-  const [ready, setReady] = useState(false);
+  const stopPolling = useRef<(() => void) | undefined>(undefined);
   const pending = job?.status === "PENDING" || job?.status === "PROCESSING";
+  const needsDetail = pending || (job?.status === "DONE" && job.document === undefined);
   const current = data.pages.find((p) => p.pageId === currentPageId);
   useEffect(() => {
-    if (!exportId || !pending) return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    const poll = async () => {
-      try {
-        const result = await api.request<ExportJob>(
-          `/api/exports/${exportId}`,
-          { signal: controller.signal },
-        );
-        if (controller.signal.aborted) return;
-        if (result.status === "DONE") {
-          setJob({ ...result, status: "PROCESSING" });
-          setReady(true);
-          timer = setTimeout(() => setJob(result), 450);
-        } else {
-          setJob(result.status === "CANCELED" ? null : result);
-        }
-        setError(null);
-        if (result.status === "PENDING" || result.status === "PROCESSING")
-          timer = setTimeout(() => void poll(), 2000);
-      } catch (e) {
-        if (!controller.signal.aborted) setError(e);
-      }
-    };
-    void poll();
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [api, exportId, pending, pollRevision]);
+    if (!exportId || !needsDetail) return;
+    const stop = pollExport(api, exportId, (result) => {
+      setJob(result.status === "CANCELED" ? null : result);
+      setError(null);
+    }, setError);
+    stopPolling.current = stop;
+    return stop;
+  }, [api, exportId, needsDetail, pollRevision]);
   async function start(retry = false) {
     if (scope === "SELECTED" && !selected.length) {
       setError("내보낼 속지를 한 장 이상 선택해 주세요.");
@@ -100,7 +68,6 @@ export function ExportScreen({
           : `/api/books/${data.bookId}/exports`,
         { method: "POST", ...(retry ? {} : { body: JSON.stringify(body) }) },
       );
-      setReady(false);
       setJob(result);
     } catch (e) {
       setError(e);
@@ -110,6 +77,7 @@ export function ExportScreen({
   }
   async function cancel() {
     if (!job) return;
+    stopPolling.current?.();
     setBusy(true);
     setError(null);
     try {
@@ -120,7 +88,10 @@ export function ExportScreen({
     } catch (e) {
       if (e instanceof ApiError && e.status === 409)
         setPollRevision((v) => v + 1);
-      else setError(e);
+      else {
+        setError(e);
+        setPollRevision((v) => v + 1);
+      }
     } finally {
       setBusy(false);
     }
@@ -221,14 +192,14 @@ export function ExportScreen({
           <div
             className="export-illustration"
             role="status"
-            aria-label={ready ? "문서 생성 완료" : "문서 생성 중"}
+            aria-label="문서 생성 중"
           >
             <Icon name="exporting" />
           </div>
           <footer className="fixed-action">
             <button
               className="secondary tall"
-              disabled={busy || ready}
+              disabled={busy}
               onClick={() => void cancel()}
             >
               생성 취소
@@ -281,7 +252,7 @@ export function ExportScreen({
               <div className="download-row" key={file.attachmentId}>
                 <div>
                   <small>첨부 문서 · 원본</small>
-                  <p>{file.fileName}</p>
+                  <p>{file.originalName}</p>
                 </div>
                 <button
                   className="soft-button"
@@ -289,7 +260,7 @@ export function ExportScreen({
                   onClick={() =>
                     void download(
                       `/api/attachments/${file.attachmentId}/download`,
-                      file.fileName,
+                      file.originalName,
                     )
                   }
                 >

@@ -22,7 +22,7 @@ import type {
   PageType,
   ExportInput,
 } from "../features/activity/types";
-import type { ExportJob } from "../features/activity/Export";
+import type { ExportJob } from "../features/activity/exportPolling";
 
 // Development-only fixtures transcribed from Figma. Never imported in production.
 function createPreviewApi(): ActivityApi {

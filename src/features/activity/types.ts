@@ -64,7 +64,7 @@ export interface BookPage extends PageSummary {
   pageCount: number;
   activityStartDate: string;
   activityEndDate: string | null;
-  content: Record<string, string>;
+  content: Record<string, string | null>;
   attachments: Attachment[];
 }
 export interface ExportInput {

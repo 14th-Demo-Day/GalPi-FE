@@ -123,3 +123,24 @@ test("uses the deletion response instead of guessing whether the book still exis
   });
   assert.deepEqual(await api.deletePage(10), { bookId: 3, bookDeleted: true });
 });
+
+test('rejects malformed success responses while accepting null deletion data', async (t) => {
+  let payload;
+  t.mock.method(globalThis, 'fetch', async () => new Response(payload));
+  const api = createActivityApi({baseUrl:'https://api.example.test',getAccessToken:()=> 'token'});
+  for (payload of ['<html>Unavailable</html>', 'null', '{}', '{"success":true}']) {
+    await assert.rejects(api.books('LATEST'), e=>e.code === 'INVALID_RESPONSE');
+  }
+  payload='{"success":true,"data":null}';
+  assert.equal(await api.deleteAttachment(1),null);
+});
+
+test('preserves nullable page fields during full-content saves', async (t) => {
+  const content={role:'활동 기록',result:null};
+  t.mock.method(globalThis,'fetch',async (_,init)=>{
+    assert.deepEqual(JSON.parse(init.body),{content});
+    return envelope({pageId:1,content});
+  });
+  const api=createActivityApi({baseUrl:'https://api.example.test',getAccessToken:()=> 'token'});
+  assert.deepEqual((await api.savePage(1,content)).content,content);
+});
