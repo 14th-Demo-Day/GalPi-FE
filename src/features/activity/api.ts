@@ -62,9 +62,13 @@ export function createActivityApi(options: ApiOptions) {
   async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const res = await response(path, init);
     if (res.status === 204) return undefined as T;
-    const body = await res.json();
+    const body = await res.json().catch(() => null);
+    if (!body || typeof body !== "object")
+      throw new ApiError("서버 응답을 확인할 수 없어요.", "INVALID_RESPONSE", res.status);
     if (body.success === false)
       throw new ApiError(body.message, body.code, res.status);
+    if (body.success !== true || !("data" in body))
+      throw new ApiError("서버 응답을 확인할 수 없어요.", "INVALID_RESPONSE", res.status);
     return body.data as T;
   }
   const json = (method: string, body?: unknown): RequestInit => ({
@@ -108,7 +112,7 @@ export function createActivityApi(options: ApiOptions) {
         `/api/books/${id}/pages`,
         json("POST", { pageType }),
       ),
-    savePage: (id: number, content: Record<string, string>) =>
+    savePage: (id: number, content: Record<string, string | null>) =>
       request<BookPage>(`/api/pages/${id}`, json("PATCH", { content })),
     deletePage: (id: number) =>
       request<{ bookId: number; bookDeleted: boolean }>(

@@ -30,6 +30,7 @@ function AutoTextarea({
       aria-label={label}
       aria-describedby={describedBy}
       rows={1}
+      maxLength={10000}
       className={value ? "has-content" : ""}
       value={value}
       onChange={(e) => onChange(e.target.value)}
