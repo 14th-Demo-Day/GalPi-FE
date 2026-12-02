@@ -19,6 +19,7 @@ const icons = {
   calendar: "38-652-imgCalendar",
   info: "37-277-imgInfo",
   check: "37-277-imgCheck",
+  sortCheck: "28-194-sort-check",
   error: "37-355-imgError",
   close: "129-1581-imgClose",
   next: "129-1581-imgNext",
@@ -156,6 +157,7 @@ export function Confirm({
   error,
   onCancel,
   onConfirm,
+  lastPage = false,
 }: {
   title: string;
   description?: string;
@@ -163,10 +165,12 @@ export function Confirm({
   error: unknown;
   onCancel: () => void;
   onConfirm: () => void;
+  lastPage?: boolean;
 }) {
   return (
     <Modal
       title={title}
+      className={`activity-feedback activity-delete${description ? " has-description" : ""}${lastPage ? " last-page-delete" : ""}`}
       onClose={() => {
         if (!busy) onCancel();
       }}
@@ -175,10 +179,10 @@ export function Confirm({
       {description && <p>{description}</p>}
       <ErrorMessage error={error} />
       <div className="confirm-actions">
-        <button className="secondary" disabled={busy} onClick={onCancel}>
+        <button className="secondary cancel-delete" disabled={busy} onClick={onCancel}>
           취소
         </button>
-        <button className="primary" disabled={busy} onClick={onConfirm}>
+        <button className="primary confirm-delete" disabled={busy} onClick={onConfirm}>
           {busy ? "삭제 중…" : "삭제"}
         </button>
       </div>

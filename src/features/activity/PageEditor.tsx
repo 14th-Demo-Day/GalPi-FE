@@ -59,7 +59,7 @@ export function PageEditor({
     [deleting, setDeleting] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>(null),
-    [saved, setSaved] = useState("");
+    [saved, setSaved] = useState(false);
   const [leave, setLeave] = useState<(() => void) | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const releaseGuard = useRef<(() => void) | undefined>(undefined);
@@ -82,15 +82,14 @@ export function PageEditor({
     };
   }, [dirty]);
   const navigate = (action: () => void) => action();
-  async function save(next?: () => void) {
+  async function save() {
     setBusy(true);
     setError(null);
     try {
       const result = await api.savePage(page.pageId, content);
       setPage(result);
       setContent(result.content);
-      setSaved("작성한 내용을 저장했어요.");
-      next?.();
+      setSaved(true);
     } catch (e) {
       setError(e);
     } finally {
@@ -270,7 +269,7 @@ export function PageEditor({
               value={content[key] || ""}
               onChange={(value) => {
                 setContent((v) => ({ ...v, [key]: value }));
-                setSaved("");
+                setSaved(false);
               }}
             />
           </div>
@@ -317,9 +316,6 @@ export function PageEditor({
         </section>
         <span className="page-number">{pageNumber(page.pageNo)}</span>
         {!deleting && <ErrorMessage error={error} />}
-        <span className="sr-only" role="status">
-          {saved}
-        </span>
       </div>
       <footer className="fixed-action">
         <button
@@ -330,6 +326,20 @@ export function PageEditor({
           {busy ? "처리 중…" : "작성 완료"}
         </button>
       </footer>
+      {saved && (
+        <Modal
+          title="저장되었습니다"
+          className="activity-feedback"
+          onClose={() => setSaved(false)}
+        >
+          <h2>저장되었습니다</h2>
+          <div className="confirm-actions">
+            <button className="primary" onClick={() => setSaved(false)}>
+              확인
+            </button>
+          </div>
+        </Modal>
+      )}
       {deleting && (
         <Confirm
           title={
@@ -342,6 +352,7 @@ export function PageEditor({
               ? "이 속지를 삭제하면 책도 함께 삭제돼요."
               : undefined
           }
+          lastPage={page.pageCount === 1}
           busy={busy}
           error={error}
           onCancel={() => setDeleting(false)}

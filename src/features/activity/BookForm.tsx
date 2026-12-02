@@ -77,7 +77,7 @@ export function BookForm({
     }
   }
   return (
-    <section className="screen form-screen">
+    <section className={`screen form-screen${book ? " edit-book-screen" : ""}`}>
       <header className="form-header">
         <IconButton name="back" label="뒤로" onClick={onBack} />
         <h1>{book ? "책 정보 수정" : "새 책 만들기"}</h1>
@@ -106,9 +106,11 @@ export function BookForm({
                 setErrors((v) => ({ ...v, title: "" }));
               }}
             />
-            <div id="title-error">
-              <ErrorMessage error={errors.title} />
-            </div>
+            {errors.title && (
+              <div id="title-error">
+                <ErrorMessage error={errors.title} />
+              </div>
+            )}
           </div>
           <div className="field">
             <h2>활동 날짜</h2>
@@ -208,7 +210,7 @@ export function BookForm({
         </div>
         <footer className="fixed-action">
           <button className="primary" disabled={busy} type="submit">
-            {busy ? "저장 중…" : book ? "수정 완료" : "책 만들기"}
+            {busy ? "저장 중…" : book ? "수정하기" : "책 만들기"}
           </button>
         </footer>
       </form>

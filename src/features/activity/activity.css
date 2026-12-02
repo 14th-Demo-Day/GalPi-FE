@@ -207,8 +207,23 @@
 }
 .sort-menu {
   right: 24px;
-  top: 144px;
-  min-width: 132px;
+  top: 150px;
+  width: 160px;
+  padding: 8px;
+  box-shadow: 0 4px 16px #2926201f;
+}
+.sort-menu button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-radius: 4px;
+}
+.sort-menu button.active {
+  font-weight: 500;
+}
+.sort-toggle[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
 }
 .shelves {
   margin-top: 16px;
@@ -345,6 +360,18 @@
 .form-header {
   padding-bottom: 49px;
 }
+.form-screen .fixed-action {
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+}
+.edit-book-screen .book-form-fields {
+  gap: 20px;
+}
+.edit-book-screen .delete-book {
+  margin-top: 4px;
+}
+.edit-book-screen .delete-book button {
+  min-height: 48px;
+}
 .book-form-fields {
   display: flex;
   flex-direction: column;
@@ -479,6 +506,31 @@
 }
 .confirm-actions > button {
   flex: 1;
+}
+.screen .activity-feedback {
+  text-align: center;
+}
+.screen .activity-feedback::backdrop {
+  background: rgba(41, 38, 33, 0.36);
+}
+.activity-feedback > p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.activity-feedback.has-description .confirm-actions {
+  margin-top: 20px;
+}
+.screen .last-page-delete {
+  min-height: 184px;
+}
+.screen .activity-delete .cancel-delete {
+  border: 0;
+  background: var(--sage);
+  color: var(--green);
+}
+.screen .activity-delete .confirm-delete {
+  background: var(--error);
 }
 .screen .sheet {
   position: fixed;
@@ -901,6 +953,38 @@
 .selection-summary > button {
   min-height: 44px;
   color: var(--green);
+}
+.export-selection .selection-summary {
+  align-items: flex-start;
+  margin: 20px 0;
+}
+.export-selection .selection-summary strong {
+  color: var(--green);
+  font-weight: 500;
+}
+.export-selection .selection-summary > button {
+  width: 90px;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 500;
+}
+.export-page-options .choice {
+  position: relative;
+  margin-bottom: 25px;
+}
+.export-page-options .choice::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+.screen.export-screen .fixed-action .primary:disabled {
+  background: var(--sage);
+  color: var(--muted);
+  opacity: 1;
 }
 .export-processing {
   padding: 96px 24px 32px;

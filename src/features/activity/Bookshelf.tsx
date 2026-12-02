@@ -73,7 +73,7 @@ export function Bookshelf({
                 [
                   ["LATEST", "최신순"],
                   ["OLDEST", "오래된 순"],
-                  ["CATEGORY", "항목 순"],
+                  ["CATEGORY", "활동 분야 순"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -86,6 +86,7 @@ export function Bookshelf({
                   }}
                 >
                   {label}
+                  {sort === value && <Icon name="sortCheck" />}
                 </button>
               ))}
             </div>

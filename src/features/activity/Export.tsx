@@ -42,7 +42,6 @@ export function ExportScreen({
     [downloadId, setDownloadId] = useState<string | null>(null);
   const exportId = job?.exportId;
   const [ready, setReady] = useState(false);
-  const processing = job?.status === "PROCESSING";
   const pending = job?.status === "PENDING" || job?.status === "PROCESSING";
   const current = data.pages.find((p) => p.pageId === currentPageId);
   useEffect(() => {
@@ -154,12 +153,12 @@ export function ExportScreen({
         >
           ‹
         </button>
-        <strong>{selecting ? "속지 선택" : "내보내기"}</strong>
+        <strong>내보내기</strong>
         <button onClick={onClose}>닫기</button>
       </header>
       {selecting ? (
         <>
-          <div className="export-body">
+          <div className="export-body export-selection">
             <h1>속지를 골라주세요</h1>
             <p className="muted">문서에는 책에 정리한 순서대로 담겨요.</p>
             <div className="selection-summary">
@@ -178,6 +177,7 @@ export function ExportScreen({
                   : "전체 선택"}
               </button>
             </div>
+            <div className="export-page-options">
             {data.pages.map((p) => (
               <Choice
                 key={p.pageId}
@@ -190,6 +190,7 @@ export function ExportScreen({
                 {pageTypes[p.pageType].label}
               </Choice>
             ))}
+            </div>
           </div>
           <footer className="fixed-action">
             <button
@@ -201,7 +202,7 @@ export function ExportScreen({
                 setError(null);
               }}
             >
-              {selected.length}장 선택 완료
+              {selected.length ? `${selected.length}장 선택 완료` : "속지를 선택해 주세요"}
             </button>
           </footer>
         </>
@@ -217,25 +218,12 @@ export function ExportScreen({
                 : `선택한 속지 ${selected.length}장`}{" "}
             · {format}
           </p>
-          <div className="export-illustration">
-            <svg
-              viewBox="0 0 230 230"
-              width="230"
-              height="230"
-              role="img"
-              aria-label={ready ? "문서 생성 완료" : processing ? "문서 생성 중" : "문서 생성 대기 중"}
-            >
-              <circle cx="115" cy="115" r="110" fill="none" stroke="var(--sage)" strokeWidth="8" />
-              <circle
-                className="export-progress-arc"
-                cx="115" cy="115" r="110" pathLength="100"
-                fill="none" stroke="var(--green)" strokeWidth="8"
-                strokeLinecap="round" transform="rotate(-90 115 115)"
-                strokeDasharray="100"
-                strokeDashoffset={ready ? 0 : processing ? 50 : 100}
-                opacity={processing || ready ? 1 : 0}
-              />
-            </svg>
+          <div
+            className="export-illustration"
+            role="status"
+            aria-label={ready ? "문서 생성 완료" : "문서 생성 중"}
+          >
+            <Icon name="exporting" />
           </div>
           <footer className="fixed-action">
             <button
