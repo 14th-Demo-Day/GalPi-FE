@@ -1188,8 +1188,15 @@
   opacity: 1;
 }
 
+@keyframes export-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .export-progress-arc {
-    transition: stroke-dashoffset 300ms ease;
+  .export-illustration > .icon {
+    animation: export-loading-spin 1.5s linear infinite;
+    transform-origin: center;
   }
 }
