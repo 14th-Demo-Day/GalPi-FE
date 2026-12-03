@@ -123,7 +123,7 @@ export function ConnectionApp({
 
   const resultMatch = path.match(/^\/connections\/result\/(\d+)(\/edit)?$/);
   // 근거 보기 for a saved sentence loads the same connection result.
-  const savedMatch = path.match(/^\/connections\/saved\/(\d+)$/);
+  const savedMatch = path.match(/^\/connections\/saved\/(\d+)(\/edit)?$/);
   const resultId = resultMatch
     ? Number(resultMatch[1])
     : savedMatch
@@ -241,6 +241,33 @@ export function ConnectionApp({
       </SubScreen>
     );
 
+  // Editing an already-saved sentence goes to the server (3.3.3); an unsaved
+  // one is only changed here and sent with the first save.
+  async function updateSaved(sentence: string) {
+    if (!loaded) return;
+    try {
+      const item = await api.update(loaded.connectionId, sentence);
+      setResult({ ...loaded, saved: true, sentence: item.finalSentence });
+      setSavedRevision((r) => r + 1);
+    } catch (e) {
+      throw saveError(e);
+    }
+  }
+
+  if (loaded && savedMatch?.[2]) {
+    const detail = `/connections/saved/${loaded.connectionId}`;
+    return (
+      <EditScreen
+        initial={loaded.sentence}
+        onBack={() => go(detail)}
+        onSave={async (sentence) => {
+          await updateSaved(sentence);
+          go(detail);
+        }}
+      />
+    );
+  }
+
   if (loaded && savedMatch)
     return (
       <ResultScreen
@@ -248,6 +275,7 @@ export function ConnectionApp({
         evidence={loaded.evidence}
         subtitle={foundText(loaded.evidence.length, false)}
         onBack={() => go("/connections/saved")}
+        onEdit={() => go(`/connections/saved/${loaded.connectionId}/edit`)}
       />
     );
 
@@ -258,7 +286,8 @@ export function ConnectionApp({
         initial={loaded.sentence}
         onBack={() => go(detail)}
         onSave={async (sentence) => {
-          setResult({ ...loaded, sentence });
+          if (loaded.saved) await updateSaved(sentence);
+          else setResult({ ...loaded, sentence });
           go(detail);
         }}
       />
@@ -920,7 +949,13 @@ function CopyIcon() {
 function saveError(e: unknown) {
   if (e instanceof ApiError && e.code === "INVALID_SENTENCE")
     return new Error("문장은 1~300자로 입력해 주세요.");
+  if (e instanceof ApiError && e.code === "INVALID_INPUT")
+    return new Error("수정할 문장을 입력해 주세요.");
   if (e instanceof ApiError && e.code === "CONNECTION_NOT_FOUND")
     return new Error("연결 결과를 찾을 수 없어요.");
+  if (e instanceof ApiError && e.code === "FORBIDDEN")
+    return new Error("이 문장을 수정할 권한이 없어요.");
+  if (e instanceof ApiError && e.code === "CONNECTION_NOT_SAVED")
+    return new Error("저장한 문장만 수정할 수 있어요.");
   return e;
 }

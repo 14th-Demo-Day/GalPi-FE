@@ -172,6 +172,20 @@ test("saving posts the trimmed final sentence", async () => {
   assert.equal(r.finalSentence, "다듬은 문장");
 });
 
+test("editing a saved sentence patches the connection with the trimmed sentence", async () => {
+  const calls = [];
+  const api = createLocalConnectionApi({
+    request: async (path, init) => {
+      calls.push({ path, method: init.method, body: JSON.parse(init.body) });
+      return { connectionId: 15, finalSentence: "고친 문장", savedAt: "2026-09-30T10:00:00" };
+    },
+  });
+  const r = await api.update(15, "  고친 문장 ");
+  assert.deepEqual(calls, [{ path: "/api/connections/15", method: "PATCH", body: { finalSentence: "고친 문장" } }]);
+  assert.equal(r.finalSentence, "고친 문장");
+  assert.equal(r.savedAt, "2026-09-30T10:00:00");
+});
+
 test("saved list is paged from the server and mapped for the cards", async () => {
   const paths = [];
   const api = createLocalConnectionApi({

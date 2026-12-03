@@ -60,6 +60,7 @@ export interface ConnectionApi {
   ) => Promise<ConnectionResult>;
   saved: (page?: number, signal?: AbortSignal) => Promise<SavedPage>;
   save: (connectionId: number, sentence: string) => Promise<SavedConnection>;
+  update: (connectionId: number, sentence: string) => Promise<SavedConnection>;
 }
 
 // books: GET /api/connections/eligible-books (3.1.1).
@@ -67,6 +68,7 @@ export interface ConnectionApi {
 // result: GET /api/connections/{connectionId} (3.2.3).
 // save: POST /api/connections/{connectionId}/save (3.3.1).
 // saved: GET /api/connections/saved (3.3.2).
+// update: PATCH /api/connections/{connectionId} (3.3.3), saved sentences only.
 export function createLocalConnectionApi(api: ActivityApi): ConnectionApi {
   return {
     async books(signal) {
@@ -123,6 +125,12 @@ export function createLocalConnectionApi(api: ActivityApi): ConnectionApi {
           body: JSON.stringify({ finalSentence: sentence.trim() }),
         },
       );
+    },
+    async update(connectionId, sentence) {
+      return api.request<SavedConnection>(`/api/connections/${connectionId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ finalSentence: sentence.trim() }),
+      });
     },
   };
 }
