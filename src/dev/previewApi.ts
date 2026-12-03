@@ -203,6 +203,25 @@ function createPreviewApi(): ActivityApi {
       return clone(record) as T;
     }
     const connection = path.match(/^\/api\/connections\/(\d+)$/);
+    if (connection && init.method === "PATCH") {
+      const found = connections.get(Number(connection[1]));
+      if (!found)
+        throw new ApiError("연결 결과를 찾을 수 없습니다.", "CONNECTION_NOT_FOUND", 404);
+      const record = savedConnections.get(found.connectionId);
+      if (!record)
+        throw new ApiError("저장한 문장만 수정할 수 있습니다.", "CONNECTION_NOT_SAVED", 409);
+      const { finalSentence } = JSON.parse(String(init.body ?? "{}")) as {
+        finalSentence?: string;
+      };
+      if (finalSentence == null)
+        throw new ApiError("수정할 문장을 입력해주세요.", "INVALID_INPUT", 400);
+      const sentence = finalSentence.trim();
+      if (!sentence || sentence.length > 300)
+        throw new ApiError("문장은 1~300자로 입력해주세요.", "INVALID_SENTENCE", 400);
+      // savedAt keeps the first save date (3.3.3).
+      record.finalSentence = sentence;
+      return clone(record) as T;
+    }
     if (connection) {
       const found = connections.get(Number(connection[1]));
       if (!found)
