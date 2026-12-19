@@ -126,13 +126,19 @@
 .signup-screen {
   padding-top: 40px;
 }
+/* Figma: Editorial Note/UI/Action — 14px / 21px, weight 500 */
 .signup-screen .login-switch {
-  margin-top: 32px;
+  margin-top: 24px;
   color: var(--green);
+  text-align: center;
+  font-family: "Noto Sans KR Variable", sans-serif;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 21px;
 }
 .signup-screen .login-switch button {
-  font-weight: 500;
+  font: inherit;
+  color: inherit;
 }
 .signup-back {
   display: inline-flex;
@@ -143,9 +149,12 @@
   border: 0;
   background: none;
   padding: 0;
-  color: var(--ink);
+  color: var(--green);
+  /* Figma: Editorial Note/UI/Action — 14px / 21px, weight 500 */
+  font-family: "Noto Sans KR Variable", sans-serif;
   font-size: 14px;
   font-weight: 500;
+  line-height: 21px;
 }
 .signup-heading {
   margin-top: 24px;

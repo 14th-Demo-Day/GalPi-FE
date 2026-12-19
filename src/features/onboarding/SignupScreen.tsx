@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import back from "../../assets/figma/38-652-imgBack.svg";
 import { PasswordField, TextField } from "./fields";
 import "./onboarding.css";
 
@@ -61,7 +60,15 @@ export function SignupScreen({
   return (
     <main className="login-screen signup-screen">
       <button type="button" className="signup-back" onClick={onLogin}>
-        <img src={back} alt="" width={20} height={20} />
+        <svg width={20} height={20} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M11.6667 4.16667L5.83333 10L11.6667 15.8333"
+            stroke="currentColor"
+            strokeWidth={1.33333}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
         로그인
       </button>
 
