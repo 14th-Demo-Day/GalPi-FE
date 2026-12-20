@@ -79,11 +79,17 @@ export interface EligibleBooks {
   books: EligibleBook[];
 }
 
+// Same palette as the bookshelf covers (activity.css).
 const COVER_HEX: Record<NonNullable<Book["coverColor"]>, string> = {
-  GREEN: "#2F5D4A",
-  SAGE: "#E5EDE6",
-  CREAM: "#EFE8D9",
+  GREEN: "#355c4b",
+  SAGE: "#e8eee7",
+  CREAM: "#fffdf8",
 };
+// The API sends the enum name ("GREEN"); older data may already be hex.
+export function coverHex(color?: string | null) {
+  if (!color) return COVER_HEX.CREAM;
+  return COVER_HEX[color.toUpperCase() as keyof typeof COVER_HEX] ?? color;
+}
 // Light text on dark covers, ink on light ones.
 export function isDarkColor(hex: string) {
   const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex.trim());

@@ -252,7 +252,11 @@
 .connection-note {
   margin-top: 28px;
   color: var(--muted);
-  font-size: 13px;
+  /* Figma: Editorial Note/UI/Caption — 12px / 400 / 18px */
+  font-family: "Noto Sans KR Variable", sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
   line-height: 18px;
 }
 .screen .connection-note p + p {

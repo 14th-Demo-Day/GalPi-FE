@@ -11,6 +11,7 @@ import {
   MAX_BOOKS,
   MAX_SENTENCE_LENGTH,
   MIN_BOOKS,
+  coverHex,
   foundText,
   isDarkColor,
   savedDate,
@@ -835,8 +836,8 @@ function BookCard({ book }: { book: EligibleBook }) {
   return (
     <>
       <span
-        className={`mini-cover ${isDarkColor(book.coverColor) ? "dark" : ""}`}
-        style={{ background: book.coverColor }}
+        className={`mini-cover ${isDarkColor(coverHex(book.coverColor)) ? "dark" : ""}`}
+        style={{ background: coverHex(book.coverColor) }}
         aria-hidden="true"
       >
         <span className="mini-title">{book.title}</span>
