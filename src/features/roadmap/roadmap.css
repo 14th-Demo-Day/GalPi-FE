@@ -81,7 +81,11 @@
   min-height: 44px;
   margin-right: -2px;
   color: var(--green);
-  font-weight: 700;
+  font-family: "Noto Sans KR Variable", sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 21px;
 }
 
 /* Annual grid */
