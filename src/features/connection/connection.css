@@ -372,7 +372,8 @@
 .connection-sub {
   display: flex;
   flex-direction: column;
-  padding: 12px 24px 32px;
+  /* Top 16px: same back-button spot as the book form (.form-screen). */
+  padding: 16px 24px 32px;
 }
 .connection-sub.with-action {
   padding-bottom: 108px;
@@ -380,14 +381,16 @@
 .sub-bar {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-left: -9px;
-  min-height: 43px;
+  min-height: 44px;
   font-size: 13px;
   font-weight: 500;
 }
+/* Icon flush left in the 44px tap area, like .form-header. */
+.sub-bar .icon-button {
+  justify-content: flex-start;
+}
 .screen.connection-sub > h1 {
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: 25px;
   line-height: 37px;
 }
