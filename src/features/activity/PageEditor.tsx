@@ -335,7 +335,13 @@ export function PageEditor({
         >
           <h2>저장되었습니다</h2>
           <div className="confirm-actions">
-            <button className="primary" onClick={() => setSaved(false)}>
+            <button
+              className="primary"
+              onClick={() => {
+                setSaved(false);
+                onBack();
+              }}
+            >
               확인
             </button>
           </div>
