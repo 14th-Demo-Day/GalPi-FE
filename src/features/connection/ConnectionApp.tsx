@@ -823,7 +823,7 @@ function SubScreen({
   return (
     <section className={`screen connection-sub ${className}`}>
       <div className="sub-bar">
-        <IconButton name="back" label="경험 연결로 돌아가기" onClick={onBack} />
+        <IconButton name="listBack" label="경험 연결로 돌아가기" onClick={onBack} />
         <span>경험 연결</span>
       </div>
       {title && <h1>{title}</h1>}
