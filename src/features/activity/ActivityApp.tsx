@@ -49,7 +49,7 @@ export function ActivityApp({
       key={path}
       api={api}
       onCreate={() => go("/activity/new")}
-      onBook={(id) => go(`/activity/books/${id}`)}
+      onBook={(id) => go(`/activity/books/${id}/list`)}
       onNavigate={onNavigate}
     />
   );
@@ -152,7 +152,7 @@ function LoadedRoute({
       <PageEditor
         api={api}
         initialPage={page}
-        onBack={shelf}
+        onBack={() => go(`/activity/books/${page.bookId}/list`)}
         onList={() => go(`/activity/pages/${page.pageId}/list`)}
         onEditBook={() => go(`/activity/pages/${page.pageId}/edit`)}
         onExport={() => go(`/activity/pages/${page.pageId}/export`)}
