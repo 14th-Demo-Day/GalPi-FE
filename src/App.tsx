@@ -90,7 +90,7 @@ export default function App({ api = serverApi }: { api?: ActivityApi }) {
         onToggleView={() =>
           go(path === "/roadmap" ? "/roadmap/quarterly" : "/roadmap")
         }
-        onOpenBook={(id) => go(`/activity/books/${id}`)}
+        onOpenBook={(id) => go(`/activity/books/${id}/list`)}
         onCreateBook={() => go("/activity/new")}
         onNavigate={navigate}
       />
