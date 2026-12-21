@@ -709,7 +709,6 @@ function ResultScreen({
           {evidence.map((e, i) => (
             <li key={e.evidenceId ?? i}>
               <strong>{e.bookTitle}</strong>
-              {e.label && <span>{e.label}</span>}
               <blockquote>“{e.quote}”</blockquote>
               {e.pageId !== null ? (
                 <button
