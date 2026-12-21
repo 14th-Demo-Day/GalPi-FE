@@ -29,8 +29,8 @@ export interface ServerEvidence {
   bookTitle: string;
   pageId: number | null;
   pageType: PageType;
-  pageTitle: string;
-  sectionKey: string;
+  pageTitle?: string | null;
+  sectionKey?: string | null;
   quote: string;
 }
 export interface CreatedConnection {
@@ -57,12 +57,31 @@ export interface ConnectionDetail {
   evidences: ServerEvidence[];
 }
 
+// The real API may omit pageTitle (pages have no title); fall back to the
+// section the quote came from, e.g. "활동 · 행동".
+const SECTION_LABELS: Record<string, string> = {
+  SITUATION: "상황",
+  TASK: "역할",
+  ACTION: "행동",
+  RESULT: "결과",
+  MOTIVE: "생각의 계기",
+  DISCOVERY: "새롭게 알게 된 점",
+  IDEA: "번뜩인 아이디어",
+  ETC: "기타",
+  MEMO: "메모",
+};
+function evidenceLabel(e: ServerEvidence) {
+  const type = pageTypes[e.pageType]?.label ?? "활동";
+  const detail =
+    e.pageTitle?.trim() || SECTION_LABELS[e.sectionKey?.toUpperCase() ?? ""];
+  return detail ? `${type} · ${detail}` : type;
+}
 export const toEvidence = (e: ServerEvidence): Evidence => ({
   evidenceId: e.evidenceId,
   bookId: e.bookId,
   bookTitle: e.bookTitle,
   pageId: e.pageId,
-  label: `${pageTypes[e.pageType]?.label ?? "활동"} · ${e.pageTitle}`,
+  label: evidenceLabel(e),
   quote: e.quote,
 });
 // GET /api/connections/eligible-books response (data).
