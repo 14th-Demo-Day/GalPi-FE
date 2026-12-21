@@ -1,5 +1,4 @@
 import { ApiError } from "../activity/api.ts";
-import { pageTypes } from "../activity/types.ts";
 import type { Book, BookPage, PageType } from "../activity/types";
 
 export const MIN_FIELD_LENGTH = 20;
@@ -57,25 +56,15 @@ export interface ConnectionDetail {
   evidences: ServerEvidence[];
 }
 
-// The real API may omit pageTitle (pages have no title); fall back to the
-// section the quote came from, e.g. "활동 · 행동".
+// Label = which STAR field of the activity page the quote came from.
 const SECTION_LABELS: Record<string, string> = {
   SITUATION: "상황",
   TASK: "역할",
   ACTION: "행동",
-  RESULT: "결과",
-  MOTIVE: "생각의 계기",
-  DISCOVERY: "새롭게 알게 된 점",
-  IDEA: "번뜩인 아이디어",
-  ETC: "기타",
-  MEMO: "메모",
+  RESULT: "결과+배운점",
 };
-function evidenceLabel(e: ServerEvidence) {
-  const type = pageTypes[e.pageType]?.label ?? "활동";
-  const detail =
-    e.pageTitle?.trim() || SECTION_LABELS[e.sectionKey?.toUpperCase() ?? ""];
-  return detail ? `${type} · ${detail}` : type;
-}
+const evidenceLabel = (e: ServerEvidence) =>
+  SECTION_LABELS[e.sectionKey?.toUpperCase() ?? ""] ?? "";
 export const toEvidence = (e: ServerEvidence): Evidence => ({
   evidenceId: e.evidenceId,
   bookId: e.bookId,
